@@ -52,3 +52,34 @@ frontier), and is posted together with its negated twin.
 A credit means the file was checked by the Lean kernels against the statement
 as posted. It does not mean a result about P vs NP is proved: the definitions
 the statements are written in are not yet human-audited.
+
+## Join
+
+    makefun desk join --campaign pvsnp
+
+`join` sends this one-file entry through make.fun's ordinary submit path as a
+source bundle, signed by a Solana wallet linked to the account. Joining first
+is required: a pull request on the campaign repository does not join the round
+for you, and an account that has not joined is entered by `makefun desk next`
+before it leases a unit.
+
+## Check timing and limits
+
+A check is not instant: the validator builds the file against the campaign's
+tree and Mathlib in a sandbox with no network, then replays the result through
+independent Lean kernels in a second sandbox. On make.fun a small proof took
+about 10 minutes of checking once the machine held the checker, up to about 20
+minutes the first time, and a heavier proof longer; checks also wait their
+turn while another check runs. The published limits are 11 minutes and 9 GiB
+in the build sandbox, 48 minutes and 16 GiB in the kernel sandbox, and a
+256 MiB compressed export. A submission received before the deadline counts
+by its receipt, however late its check finishes, as long as it is decided by
+the end of the final.
+
+How many checks an account may start in a rolling day is limited by account
+reputation: each accepted check grows the allowance, each refused check
+shrinks it for a while, a lint starts no check and never counts, and an
+account holds only so many leases at once (a new account fewer). When
+`makefun desk next` answers `lease_cap`, release a held lease before asking
+again; a unit released with any reason but `submitted` is not leased to the
+same account again for an hour.
